@@ -10,6 +10,7 @@ import { fromMinor, slugify } from "@/lib/format";
 import { CategoryPicker } from "@/components/admin/category-picker";
 import { FieldError, FieldHint, InputAffix } from "@/components/admin/field";
 import { ProductImage } from "@/components/store/product-image";
+import { shrink } from "@/components/admin/photo-upload";
 import { Select } from "@/components/ui/select";
 
 type Props = { categories: Category[]; product?: Product };
@@ -49,9 +50,16 @@ export function ProductForm({ categories, product, suggestedSku }: Props & { sug
    * Submit through a transition instead of the native form action, so React 19 doesn't clear
    * every field when the server sends the form back with an error.
    */
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    // Phone photos are several MB: shrink them first (max 1600px JPEG) so saving is quick and fits the upload limit.
+    for (const key of ["imageFile", "galleryFiles"]) {
+      const files = data.getAll(key).filter((f): f is File => f instanceof File && f.size > 0);
+      if (!files.length) continue;
+      data.delete(key);
+      for (const f of files) data.append(key, await shrink(f));
+    }
     startTransition(() => formAction(data));
   }
 

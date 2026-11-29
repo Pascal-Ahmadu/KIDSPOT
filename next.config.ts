@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
+    // Saving a product, expense receipt or delivery can carry several phone photos (the default limit is 1 MB).
+    serverActions: { bodySizeLimit: "20mb" },
   },
   turbopack: {
     root: import.meta.dirname ?? process.cwd(),
