@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * Thermal receipt for a till sale or order. Always 46mm wide and centred, so it fits a 58mm roll (POS58, 48mm
+ * Thermal receipt for a till sale or order. Always 44mm wide and centred, so it fits a 58mm roll (POS58, 48mm
  * printable) whatever the print settings, and sits centred on an 80mm roll (XP-80). Pure black text, height follows the content.
  */
 export default async function ReceiptPage({
@@ -55,11 +55,11 @@ export default async function ReceiptPage({
       {/* No page size: the printer driver's roll decides; margin 0 keeps the receipt at the top. */}
       <style>{`@media print { @page { size: auto; margin: 0; } html, body { background: #fff !important; margin: 0 !important; min-height: 0 !important; } }`}</style>
       <AutoPrint auto={sp.print === "1"} />
-      {/* Same 46mm width on screen and on paper, so what staff see is what prints. */}
+      {/* Same 44mm width on screen and on paper, so what staff see is what prints. */}
       <div className="mx-auto w-fit bg-white px-3 py-2 print:w-full print:p-0">
         <article
           id="receipt"
-          className="mx-auto w-[46mm] bg-white py-2 font-mono text-[10px] leading-[13px] text-black print:py-0"
+          className="mx-auto w-[44mm] bg-white py-2 font-mono text-[10px] leading-[13px] text-black print:py-0"
         >
           <header className="text-center">
             <p className="text-[13px] font-bold leading-[17px]">{store.name}</p>
