@@ -59,10 +59,10 @@ export default async function ReceiptPage({
       <div className="mx-auto w-fit bg-white px-3 py-2 print:w-full print:p-0">
         <article
           id="receipt"
-          className="mx-auto w-[44mm] bg-white py-2 font-mono text-[10px] leading-[13px] text-black print:py-0"
+          className="mx-auto w-[44mm] bg-white py-2 font-mono text-[11px] leading-[15px] text-black print:py-0"
         >
           <header className="text-center">
-            <p className="text-[13px] font-bold leading-[17px]">{store.name}</p>
+            <p className="text-[15px] font-bold leading-5">{store.name}</p>
             {store.addressLines.map((l) => (
               <p key={l}>{l}</p>
             ))}
@@ -116,7 +116,7 @@ export default async function ReceiptPage({
               <span>{money(order.shippingFee)}</span>
             </p>
           )}
-          <p className="mt-1 flex justify-between text-[12px] font-bold leading-4">
+          <p className="mt-1 flex justify-between text-[14px] font-bold leading-5">
             <span>TOTAL</span>
             <span>{money(order.total)}</span>
           </p>
