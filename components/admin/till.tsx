@@ -62,7 +62,7 @@ export type TillSale = {
 type Line = { key: string; productId: number; quantity: number; size?: string };
 type Payment = "cash" | "transfer" | "card";
 
-/** The 80mm thermal receipt for a sale, opened with the print window ready. Same signed link as the invoice. */
+/** The thermal receipt (80mm or 58mm, chosen on the receipt page) for a sale, opened with the print window ready. Same signed link as the invoice. */
 const receiptPrintUrl = (invoiceUrl: string) => {
   const u = new URL(invoiceUrl, "http://x");
   return `${u.pathname.replace(/^\/invoice\//, "/receipt/")}${u.search}&print=1`;
@@ -792,7 +792,7 @@ export function Till({
                     target="_blank"
                     rel="noreferrer"
                     className="btn btn-ghost gap-2"
-                    title="80mm receipt for the thermal printer"
+                    title="Receipt for the thermal printer"
                   >
                     <PrinterIcon className="h-5 w-5" /> Print receipt
                   </a>

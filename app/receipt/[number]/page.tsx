@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * 80mm thermal receipt (XPrinter XP-80 and similar) for a till sale or order.
- * Pure black text, 72mm printable width, page height follows the content.
+ * Thermal receipt for a till sale or order: 80mm roll (XPrinter XP-80, 72mm printable) by default, or 58mm
+ * (POS58, 48mm printable) when chosen on the device (see AutoPrint). Pure black text, height follows the content.
  */
 export default async function ReceiptPage({
   params,
@@ -63,7 +63,7 @@ export default async function ReceiptPage({
           className="mx-auto w-[68mm] bg-white py-2 font-mono text-[12px] leading-[16px] text-black print:w-full print:px-[3mm] print:text-[11px] print:leading-[15px]"
         >
           <header className="text-center">
-            <p className="text-[16px] font-bold leading-5">{store.name}</p>
+            <p className="receipt-title text-[16px] font-bold leading-5">{store.name}</p>
             {store.addressLines.map((l) => (
               <p key={l}>{l}</p>
             ))}
@@ -117,7 +117,7 @@ export default async function ReceiptPage({
               <span>{money(order.shippingFee)}</span>
             </p>
           )}
-          <p className="mt-1 flex justify-between text-[15px] font-bold leading-5">
+          <p className="receipt-total mt-1 flex justify-between text-[15px] font-bold leading-5">
             <span>TOTAL</span>
             <span>{money(order.total)}</span>
           </p>
