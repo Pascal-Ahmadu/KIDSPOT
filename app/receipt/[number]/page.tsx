@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * Thermal receipt for a till sale or order: 80mm roll (XPrinter XP-80, 72mm printable) by default, or 58mm
- * (POS58, 48mm printable) when chosen on the device (see AutoPrint). Pure black text, height follows the content.
+ * Thermal receipt for a till sale or order. Always 46mm wide and centred, so it fits a 58mm roll (POS58, 48mm
+ * printable) whatever the print settings, and sits centred on an 80mm roll (XP-80). Pure black text, height follows the content.
  */
 export default async function ReceiptPage({
   params,
@@ -52,24 +52,17 @@ export default async function ReceiptPage({
 
   return (
     <main className="min-h-screen bg-[#F6F6F6] py-6 print:min-h-0 print:bg-white print:py-0">
-      {/* Thermal paper: 80mm roll, no margins, height grows with the receipt. */}
-      {/* No page size: the printer driver's 80mm roll decides; margin 0 keeps the receipt at the top. */}
-      <style>{`@media print { @page { size: auto; margin: 0; } html, body { background: #fff !important; margin: 0 !important; min-height: 0 !important; } }
-/* 58mm paper (POS58): the page is narrow, so the receipt fits the 48mm the head can print, centred. No setting needed. */
-@media print and (max-width: 65mm) {
-  #receipt { width: 46mm !important; margin: 0 auto !important; padding: 0 !important; font-size: 10px !important; line-height: 13px !important; }
-  #receipt .receipt-title { font-size: 13px !important; line-height: 17px !important; }
-  #receipt .receipt-total { font-size: 12px !important; line-height: 16px !important; }
-}`}</style>
+      {/* No page size: the printer driver's roll decides; margin 0 keeps the receipt at the top. */}
+      <style>{`@media print { @page { size: auto; margin: 0; } html, body { background: #fff !important; margin: 0 !important; min-height: 0 !important; } }`}</style>
       <AutoPrint auto={sp.print === "1"} />
-      {/* Same 72mm width on screen and on paper (the XP-80's printable width), so the measured length matches the print. */}
+      {/* Same 46mm width on screen and on paper, so what staff see is what prints. */}
       <div className="mx-auto w-fit bg-white px-3 py-2 print:w-full print:p-0">
         <article
           id="receipt"
-          className="mx-auto w-[68mm] bg-white py-2 font-mono text-[12px] leading-[16px] text-black print:w-full print:px-[3mm] print:text-[11px] print:leading-[15px]"
+          className="mx-auto w-[46mm] bg-white py-2 font-mono text-[10px] leading-[13px] text-black print:py-0"
         >
           <header className="text-center">
-            <p className="receipt-title text-[16px] font-bold leading-5">{store.name}</p>
+            <p className="text-[13px] font-bold leading-[17px]">{store.name}</p>
             {store.addressLines.map((l) => (
               <p key={l}>{l}</p>
             ))}
@@ -123,7 +116,7 @@ export default async function ReceiptPage({
               <span>{money(order.shippingFee)}</span>
             </p>
           )}
-          <p className="receipt-total mt-1 flex justify-between text-[15px] font-bold leading-5">
+          <p className="mt-1 flex justify-between text-[12px] font-bold leading-4">
             <span>TOTAL</span>
             <span>{money(order.total)}</span>
           </p>

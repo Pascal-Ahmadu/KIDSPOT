@@ -62,7 +62,7 @@ export type TillSale = {
 type Line = { key: string; productId: number; quantity: number; size?: string };
 type Payment = "cash" | "transfer" | "card";
 
-/** The thermal receipt (80mm or 58mm, chosen on the receipt page) for a sale, opened with the print window ready. Same signed link as the invoice. */
+/** The thermal receipt (fits 58mm and 80mm rolls) for a sale, opened with the print window ready. Same signed link as the invoice. */
 const receiptPrintUrl = (invoiceUrl: string) => {
   const u = new URL(invoiceUrl, "http://x");
   return `${u.pathname.replace(/^\/invoice\//, "/receipt/")}${u.search}&print=1`;
