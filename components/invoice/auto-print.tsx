@@ -33,11 +33,11 @@ const readPaper = (): Paper => {
 
 // 58mm roll: 48mm printable, smaller type so a line still fits about 30 characters.
 const NARROW = `
-#receipt { width: 48mm !important; }
+#receipt { width: 46mm !important; }
 #receipt .receipt-title { font-size: 14px !important; line-height: 18px !important; }
 #receipt .receipt-total { font-size: 13px !important; line-height: 17px !important; }
 @media print {
-  #receipt { width: 48mm !important; margin: 0 auto !important; padding: 0 !important; font-size: 10px !important; line-height: 13px !important; }
+  #receipt { width: 46mm !important; margin: 0 auto !important; padding: 0 !important; font-size: 10px !important; line-height: 13px !important; }
 }`;
 
 export function AutoPrint({ auto }: { auto: boolean }) {
