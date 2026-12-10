@@ -5,7 +5,7 @@ import { AutoPrint } from "@/components/invoice/auto-print";
 import { formatOptions } from "@/lib/attributes";
 import { db } from "@/lib/db";
 import { orderItems, orders, staff } from "@/lib/db/schema";
-import { formatDateTime, money } from "@/lib/format";
+import { money } from "@/lib/format";
 import { verifyOrderInvoiceToken } from "@/lib/invoice-link";
 import { paymentLabel } from "@/lib/payments";
 import { getStoreInfo } from "@/lib/settings";
@@ -18,9 +18,14 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * Thermal receipt for a till sale or order. Always 44mm wide and centred, so it fits a 58mm roll (POS58, 48mm
- * printable) whatever the print settings, and sits centred on an 80mm roll (XP-80). Pure black text, height follows the content.
+ * Thermal receipt for a till sale or order, sized for the POS58 (58mm roll). Its driver prints the page from about
+ * 5mm to 44mm across, so the receipt sits 6mm-41mm (35mm wide) whatever the print settings. Fits an 80mm roll too.
+ * Pure black text at the usual 58mm receipt size, height follows the content.
  */
+/** 10/12/2026 18:56: short enough for one line on 58mm paper. */
+const receiptDate = (unix: number) =>
+  new Date(unix * 1000).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "");
+
 export default async function ReceiptPage({
   params,
   searchParams,
@@ -55,14 +60,14 @@ export default async function ReceiptPage({
       {/* No page size: the printer driver's roll decides; margin 0 keeps the receipt at the top. */}
       <style>{`@media print { @page { size: auto; margin: 0; } html, body { background: #fff !important; margin: 0 !important; min-height: 0 !important; } }`}</style>
       <AutoPrint auto={sp.print === "1"} />
-      {/* Same 44mm width on screen and on paper, so what staff see is what prints. */}
+      {/* Same 35mm width on screen and on paper, so what staff see is what prints. */}
       <div className="mx-auto w-fit bg-white px-3 py-2 print:w-full print:p-0">
         <article
           id="receipt"
-          className="mx-auto w-[44mm] bg-white py-2 font-mono text-[11px] leading-[15px] text-black print:py-0"
+          className="mx-auto w-[35mm] bg-white py-2 font-mono text-[10px] leading-[14px] text-black print:my-0 print:ml-[6mm] print:mr-0 print:py-0"
         >
           <header className="text-center">
-            <p className="text-[15px] font-bold leading-5">{store.name}</p>
+            <p className="text-[14px] font-bold leading-[18px]">{store.name}</p>
             {store.addressLines.map((l) => (
               <p key={l}>{l}</p>
             ))}
@@ -75,7 +80,7 @@ export default async function ReceiptPage({
             {refunded ? "REFUNDED" : "RECEIPT"}
           </p>
           <p>No: {order.orderNumber}</p>
-          <p>Date: {formatDateTime(order.createdAt)}</p>
+          <p>Date: {receiptDate(order.createdAt)}</p>
           {cashier && <p>Served by: {cashier.name}</p>}
           {order.shippingName && order.shippingName !== "Walk-in customer" && (
             <p>Customer: {order.shippingName}</p>
@@ -116,7 +121,7 @@ export default async function ReceiptPage({
               <span>{money(order.shippingFee)}</span>
             </p>
           )}
-          <p className="mt-1 flex justify-between text-[14px] font-bold leading-5">
+          <p className="mt-1 flex justify-between text-[13px] font-bold leading-[18px]">
             <span>TOTAL</span>
             <span>{money(order.total)}</span>
           </p>
