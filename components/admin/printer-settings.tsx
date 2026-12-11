@@ -143,7 +143,7 @@ export function PrinterSettings({ config, status, jobs }: { config: Config; stat
 
       <section className="rounded-[8px] border border-line bg-card px-5 py-5 sm:px-6">
         <h2 className="text-lg font-bold text-ink">Set up the till computer</h2>
-        <p className="mt-1 text-sm text-[#7C7C7C]">Once per computer. Takes a minute and needs no printer settings afterwards.</p>
+        <p className="mt-1 text-sm text-[#7C7C7C]">Once per computer (Windows 7, 10 or 11). Takes a minute and needs no printer settings afterwards.</p>
         <ol className="mt-4 grid gap-2 text-sm text-ink [counter-reset:step]">
           {[
             "On the till computer, sign in here and download the installer below.",

@@ -36,8 +36,10 @@ export async function GET(request: Request) {
     'if exist "%DIR%\\printer.pid" for /f %%p in (%DIR%\\printer.pid) do taskkill /f /pid %%p >nul 2>&1',
     'echo {"site":"%SITE%","key":"%KEY%"}> "%DIR%\\config.json"',
     'del /q "%DIR%\\printer.ps1" 2>nul',
-    `"%PS%" -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest '%SITE%/api/print/helper?file=script' -OutFile '%DIR%\\printer.ps1' -UseBasicParsing"`,
+    // Download through WinHTTP: works with the PowerShell that Windows 7 came with. curl and bitsadmin as backups.
+    `"%PS%" -NoProfile -ExecutionPolicy Bypass -Command "$h=New-Object -ComObject WinHttp.WinHttpRequest.5.1;$h.Open('GET','%SITE%/api/print/helper?file=script',$false);$h.Send();if($h.Status -eq 200){[IO.File]::WriteAllBytes('%DIR%\\printer.ps1',$h.ResponseBody)}"`,
     'if not exist "%DIR%\\printer.ps1" if exist "%SystemRoot%\\System32\\curl.exe" "%SystemRoot%\\System32\\curl.exe" -sSL "%SITE%/api/print/helper?file=script" -o "%DIR%\\printer.ps1"',
+    'if not exist "%DIR%\\printer.ps1" bitsadmin /transfer KidspotPrinter /priority foreground "%SITE%/api/print/helper?file=script" "%DIR%\\printer.ps1" >nul 2>&1',
     'if not exist "%DIR%\\printer.ps1" ( echo Could not download the helper. Check the internet connection and run this again. & pause & exit /b 1 )',
     `> "%DIR%\\start.vbs" echo CreateObject("WScript.Shell").Run """%PS%"" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""%DIR%\\printer.ps1""", 0, False`,
     'copy /y "%DIR%\\start.vbs" "%STARTUP%\\Kidspot receipt printer.vbs" >nul',
