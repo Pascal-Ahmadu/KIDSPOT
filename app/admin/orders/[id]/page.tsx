@@ -10,6 +10,8 @@ import type { OrderStatus } from "@/lib/db/schema";
 import { formatOptions } from "@/lib/attributes";
 import { cn, formatDateTime, money } from "@/lib/format";
 import { orderInvoicePath } from "@/lib/invoice-link";
+import { PrintReceiptButton } from "@/components/admin/print-receipt-button";
+import { getPrinterStatus } from "@/lib/printer";
 import { paymentLabel } from "@/lib/payments";
 import { getOrderById } from "@/lib/queries";
 
@@ -21,6 +23,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   if (!Number.isInteger(orderId)) notFound();
   const order = await getOrderById(orderId);
   if (!order) notFound();
+  const printer = await getPrinterStatus();
 
   return (
     <div>
@@ -34,6 +37,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <a href={orderInvoicePath(order.orderNumber)} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
               Invoice
             </a>
+            <PrintReceiptButton orderId={order.id} printerOnline={printer.online} fallbackHref={`${orderInvoicePath(order.orderNumber).replace(/^\/invoice\//, "/receipt/")}&print=1`} className="btn-sm" />
           </div>
         }
       />

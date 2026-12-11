@@ -14,6 +14,7 @@ import { prepareSale, recordSale, type SaleInput } from "@/lib/sales";
 import { CASH_ACCEPTED } from "@/lib/till-options";
 import { customerSummary, findCustomerIdByPhone, type CustomerSummary } from "@/lib/customers";
 import { phoneKey } from "@/lib/phone";
+import { autoPrintReceipt } from "@/lib/printer";
 import { getSettings } from "@/lib/settings";
 import { expectedForShift, getOpenShift, shiftTotals } from "@/lib/shop-floor";
 import { userMessage } from "@/lib/errors";
@@ -89,7 +90,9 @@ export async function closeShiftAction(_prev: ShiftState, formData: FormData): P
 /* ------------------------------------------------------------------ */
 
 export type { SaleInput } from "@/lib/sales";
-export type SaleResult = { ok: true; orderId: number; orderNumber: string; total: number; change: number; discount: number; invoiceUrl: string } | { ok: false; error: string; needsPin?: boolean };
+export type SaleResult =
+  | { ok: true; orderId: number; orderNumber: string; total: number; change: number; discount: number; invoiceUrl: string; printJobId: number | null }
+  | { ok: false; error: string; needsPin?: boolean };
 
 export async function createSaleAction(input: SaleInput): Promise<SaleResult> {
   const me = await getStaffSession();
@@ -105,7 +108,8 @@ export async function createSaleAction(input: SaleInput): Promise<SaleResult> {
   }
   try {
     const { orderId, orderNumber } = await recordSale(sale);
-    return { ok: true, orderId, orderNumber, total: sale.total, change: sale.change, discount: sale.discount + sale.reward, invoiceUrl: absolute(orderInvoicePath(orderNumber)) };
+    const printJobId = await autoPrintReceipt(orderId, me.name).catch(() => null);
+    return { ok: true, orderId, orderNumber, total: sale.total, change: sale.change, discount: sale.discount + sale.reward, invoiceUrl: absolute(orderInvoicePath(orderNumber)), printJobId };
   } catch (e) {
     return { ok: false, error: userMessage(e, "Couldn't save the sale. Try again.") };
   }

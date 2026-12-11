@@ -372,6 +372,19 @@ const DDL = `
       created_at INTEGER NOT NULL DEFAULT (unixepoch())
     );
     CREATE INDEX IF NOT EXISTS idx_email_log_customer ON email_log(customer_id, kind);
+    CREATE TABLE IF NOT EXISTS print_jobs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      kind TEXT NOT NULL DEFAULT 'receipt',
+      order_id INTEGER,
+      status TEXT NOT NULL DEFAULT 'pending',
+      attempts INTEGER NOT NULL DEFAULT 0,
+      error TEXT,
+      requested_by TEXT,
+      created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+      claimed_at INTEGER,
+      finished_at INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_print_jobs_status ON print_jobs(status);
     CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
     CREATE INDEX IF NOT EXISTS idx_movements_product ON stock_movements(product_id);
     CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);

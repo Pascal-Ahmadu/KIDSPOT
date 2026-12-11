@@ -1,14 +1,11 @@
-import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AutoPrint } from "@/components/invoice/auto-print";
 import { formatOptions } from "@/lib/attributes";
-import { db } from "@/lib/db";
-import { orderItems, orders, staff } from "@/lib/db/schema";
 import { money } from "@/lib/format";
 import { verifyOrderInvoiceToken } from "@/lib/invoice-link";
 import { paymentLabel } from "@/lib/payments";
-import { getStoreInfo } from "@/lib/settings";
+import { loadReceipt } from "@/lib/receipt";
 import { socialLine } from "@/lib/store-info";
 
 export const metadata: Metadata = {
@@ -36,24 +33,9 @@ export default async function ReceiptPage({
   const [{ number }, sp] = await Promise.all([params, searchParams]);
   const orderNumber = decodeURIComponent(number);
   if (!verifyOrderInvoiceToken(orderNumber, sp.t)) notFound();
-  const order = await db
-    .select()
-    .from(orders)
-    .where(eq(orders.orderNumber, orderNumber))
-    .get();
-  if (!order) notFound();
-  const [items, store, cashier] = await Promise.all([
-    db.select().from(orderItems).where(eq(orderItems.orderId, order.id)).all(),
-    getStoreInfo(),
-    order.staffId
-      ? db
-          .select({ name: staff.name })
-          .from(staff)
-          .where(eq(staff.id, order.staffId))
-          .get()
-      : undefined,
-  ]);
-  const refunded = !!order.refundedAt || order.status === "cancelled";
+  const receipt = await loadReceipt({ orderNumber });
+  if (!receipt) notFound();
+  const { order, items, store, cashier, refunded } = receipt;
 
   return (
     <main className="min-h-screen bg-[#F6F6F6] py-6 print:min-h-0 print:bg-white print:py-0">

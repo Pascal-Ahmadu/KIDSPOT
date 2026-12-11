@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { orders, products } from "@/lib/db/schema";
 import { STORE_NAME, formatDateTime, money } from "@/lib/format";
 import { publicPaymentSettings } from "@/lib/payments-config";
+import { getPrinterStatus } from "@/lib/printer";
 import { getOpenShift } from "@/lib/shop-floor";
 
 export const metadata: Metadata = { title: "Till" };
@@ -61,6 +62,7 @@ export default async function TillPage() {
       storeName={STORE_NAME}
       cashier={me.name}
       payments={await publicPaymentSettings()}
+      printerOnline={(await getPrinterStatus()).online}
       shiftNote={`Shift since ${formatDateTime(shift.openedAt)} · ${money(shift.openingCash)} float`}
       products={list.map((p) => ({
         id: p.id,

@@ -11,6 +11,7 @@ import { createTransferAccount, transferStatus } from "@/lib/providers/monnify";
 import { recordSale, type PreparedSale } from "@/lib/sales";
 import { getStoreInfo } from "@/lib/settings";
 import { userMessage } from "@/lib/errors";
+import { autoPrintReceipt } from "@/lib/printer";
 
 /**
  * Payments that wait for a provider: a till sale sent to a Moniepoint terminal, or a one-time
@@ -226,6 +227,7 @@ async function complete(r: PaymentRequest, result: ProviderStatus) {
     try {
       const { orderId } = await recordSale(sale, { ref });
       await db.update(paymentRequests).set({ orderId }).where(eq(paymentRequests.id, r.id)).run();
+      await autoPrintReceipt(orderId, sale.staff.name).catch(() => null);
     } catch (e) {
       await db.update(paymentRequests)
                 .set({ message: `Paid, but the sale couldn't be saved: ${userMessage(e, "unknown error")}` })

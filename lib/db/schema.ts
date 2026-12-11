@@ -80,6 +80,23 @@ export const customers = sqliteTable("customers", {
   createdAt: integer("created_at").notNull().default(now),
 });
 
+/**
+ * Receipts waiting for the printer helper on the till computer, which fetches them and sends them to the
+ * thermal printer. kind: "receipt" (order_id) or "test". status: pending → printing → done | failed | expired.
+ */
+export const printJobs = sqliteTable("print_jobs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  kind: text("kind").notNull().default("receipt"),
+  orderId: integer("order_id"),
+  status: text("status").notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  error: text("error"),
+  requestedBy: text("requested_by"),
+  createdAt: integer("created_at").notNull().default(now),
+  claimedAt: integer("claimed_at"),
+  finishedAt: integer("finished_at"),
+});
+
 /** Every email sent (or tried) to a customer, so nobody gets the same follow-up twice. */
 export const emailLog = sqliteTable("email_log", {
   id: integer("id").primaryKey({ autoIncrement: true }),

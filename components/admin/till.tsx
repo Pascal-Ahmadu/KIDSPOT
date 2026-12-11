@@ -7,7 +7,6 @@ import {
   MagnifyingGlassIcon,
   MinusIcon,
   PlusIcon,
-  PrinterIcon,
   TrashIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
@@ -20,6 +19,7 @@ import {
   type SaleResult,
 } from "@/lib/actions/pos";
 import { InputAffix } from "@/components/admin/field";
+import { PrintNote, PrintReceiptButton, usePrintJob } from "@/components/admin/print-receipt-button";
 import { TillWaiting } from "@/components/admin/till-waiting";
 import {
   startTillPaymentAction,
@@ -82,6 +82,7 @@ export function Till({
   cashier,
   shiftNote,
   payments,
+  printerOnline,
 }: {
   products: TillProduct[];
   recent: TillSale[];
@@ -89,6 +90,8 @@ export function Till({
   cashier: string;
   shiftNote: string;
   payments: PublicPayments;
+  /** A receipt printer helper is running on the till computer: receipts print by themselves. */
+  printerOnline: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
@@ -144,6 +147,7 @@ export function Till({
     | null
   >(null);
   const [pending, start] = useTransition();
+  const autoPrint = usePrintJob(receipt?.printJobId ?? null);
   const [scanning, setScanning] = useState(false);
   const [open, setOpen] = useState(false);
   const [showItems, setShowItems] = useState(true);
@@ -380,10 +384,12 @@ export function Till({
     change: number;
     discount: number;
     invoiceUrl: string;
+    printJobId?: number | null;
   }) {
     setReceipt({
       ok: true,
       ...res,
+      printJobId: res.printJobId ?? null,
       payment,
       customer,
       lines: lines.map((l) => ({
@@ -769,6 +775,7 @@ export function Till({
                   <p className="font-mono text-xs text-[#7C7C7C]">
                     {receipt.orderNumber}
                   </p>
+                  <PrintNote note={autoPrint.note} className="mt-1 block text-sm" />
                   {receipt.change > 0 && (
                     <p className="mt-2 rounded-[8px] bg-[#EFFEF5] px-3 py-2 text-lg font-semibold text-[#10A957]">
                       Give change: {money(receipt.change)}
@@ -787,15 +794,7 @@ export function Till({
                   ))}
                 </ul>
                 <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={receiptPrintUrl(receipt.invoiceUrl)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-ghost gap-2"
-                    title="Receipt for the thermal printer"
-                  >
-                    <PrinterIcon className="h-5 w-5" /> Print receipt
-                  </a>
+                  <PrintReceiptButton orderId={receipt.orderId} printerOnline={printerOnline} fallbackHref={receiptPrintUrl(receipt.invoiceUrl)} />
                   <a
                     href={whatsappHref(receipt)}
                     target="_blank"

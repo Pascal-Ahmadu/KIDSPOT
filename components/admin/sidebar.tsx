@@ -105,6 +105,7 @@ const GROUPS: Group[] = [
       { href: "/admin/settings/categories", label: "Categories" },
       { href: "/admin/settings/payments", label: "Payments" },
       { href: "/admin/settings/controls", label: "Shop controls" },
+      { href: "/admin/settings/printer", label: "Receipt printer" },
       { href: "/admin/settings/backups", label: "Backups" },
     ],
   },
